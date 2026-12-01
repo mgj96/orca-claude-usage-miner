@@ -1,0 +1,348 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --ok: #3fb950;
+        --warn: #e3b341;
+        --bad: #f85149;
+        --gem: #5fd3f3;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 12px;
+        font: 13px var(--orca-font-sans, system-ui), sans-serif;
+        color: var(--orca-foreground);
+        background: var(--orca-background);
+      }
+      header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      h1 { font-size: 15px; margin: 0; display: flex; gap: 6px; align-items: center; }
+      button {
+        font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--orca-border);
+        background: transparent; color: var(--orca-foreground); padding: 3px 10px;
+      }
+      button:hover:not(:disabled) { border-color: var(--orca-accent); }
+      button:disabled { opacity: .5; cursor: default; }
+      .icon { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; }
+      .card {
+        border: 1px solid var(--orca-border); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+        background: var(--orca-background);
+      }
+      .card.on { border-color: var(--ok); background: var(--orca-card); box-shadow: 0 0 0 1px #3fb95033 inset; }
+      .head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .name { font-weight: 600; font-size: 14px; }
+      .pill { white-space: nowrap; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--orca-secondary); color: var(--orca-secondary-foreground); }
+      .pill.ok { background: #3fb95026; color: var(--ok); }
+      .pill.warn { background: #e3b34126; color: var(--warn); }
+      .pill.bad { background: #f8514926; color: var(--bad); }
+      .pill.accent { background: #5fd3f326; color: var(--gem); }
+      .mine {
+        margin: 10px 0 6px; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(#1b1f2a, #232838 70%);
+        border: 1px solid var(--orca-border);
+      }
+      .mine img { display: block; width: 100%; image-rendering: pixelated; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+      .muted { color: var(--orca-muted-foreground); font-size: 11.5px; }
+      .meter { margin-top: 10px; }
+      .meter .row b { font-size: 13px; }
+      .bar { height: 7px; border-radius: 99px; background: var(--orca-muted); margin: 4px 0 3px; overflow: hidden; }
+      .bar i { display: block; height: 100%; border-radius: 99px; background: var(--ok); transition: width .6s ease; }
+      .bar i.warn { background: var(--warn); } .bar i.bad { background: var(--bad); }
+      .num.ok { color: var(--ok); } .num.warn { color: var(--warn); } .num.bad { color: var(--bad); }
+      .eta { margin-top: 6px; font-size: 11.5px; color: var(--warn); }
+      .err { color: var(--warn); margin-top: 8px; }
+      footer { margin-top: 4px; line-height: 1.6; }
+      .note { color: var(--gem); font-size: 12px; margin: 4px 0 8px; }
+      .mine { position: relative; }
+      .crit {
+        position: absolute; left: 50%; top: 3%; pointer-events: none; white-space: nowrap; text-align: center;
+        font: 900 15px/1.05 var(--orca-font-mono, monospace); color: #ff4040; letter-spacing: 1px;
+        text-shadow: 2px 0 #2a1d1f, -2px 0 #2a1d1f, 0 2px #2a1d1f, 0 -2px #2a1d1f;
+        animation: critpop .85s steps(8) forwards;
+      }
+      .crit b { display: block; font-size: 21px; color: #ffe14d; }
+      .crit.surge { color: #ff7ad9; }
+      @keyframes critpop {
+        0% { transform: translateY(6px) scale(.6); opacity: 0 }
+        20% { transform: translateY(0) scale(1.25); opacity: 1 }
+        40% { transform: scale(1) }
+        80% { opacity: 1 }
+        100% { transform: translateY(-12px); opacity: 0 }
+      }
+      .flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: flash .22s steps(2) forwards; }
+      @keyframes flash { 0% { opacity: .7 } 100% { opacity: 0 } }
+      .mine.shake { animation: shk .26s steps(4); }
+      @keyframes shk { 25% { transform: translate(3px, -1px) } 50% { transform: translate(-3px, 1px) } 75% { transform: translate(2px, 0) } }
+      .pill.surge { background: #ff7ad926; color: #ff7ad9; }
+      .banner {
+        position: absolute; left: 50%; top: 8%; transform: translateX(-50%); pointer-events: none; white-space: nowrap; text-align: center;
+        font: 900 22px/1.1 var(--orca-font-mono, monospace); letter-spacing: 1px;
+        background: #0d1117cc; border: 2px solid #2a1d1f; border-radius: 8px; padding: 4px 10px 5px;
+        text-shadow: 2px 0 #2a1d1f, -2px 0 #2a1d1f, 0 2px #2a1d1f, 0 -2px #2a1d1f;
+        animation: bannerpop 3s steps(15) forwards;
+      }
+      .banner small { display: block; margin-top: 2px; font: 700 11px/1.3 var(--orca-font-sans, sans-serif); color: #fff; text-shadow: 1px 1px 0 #2a1d1f; }
+      .banner.clear { color: #6dff7a; } .banner.miss { color: #a9b4c9; } .banner.reset { color: #5fe0ff; }
+      @keyframes bannerpop { 0% { opacity: 1; transform: translate(-50%, 4px) scale(.8) } 8% { opacity: 1; transform: translate(-50%, 0) scale(1.15) } 16% { opacity: 1; transform: translate(-50%, 0) scale(1) } 90% { opacity: 1; transform: translate(-50%, 0) } 100% { opacity: 0; transform: translate(-50%, -6px) } }
+      .mine.jump img { animation: jump .9s steps(9) 2; }
+      @keyframes jump { 0%, 100% { transform: none } 30% { transform: translateY(-14px) } 50% { transform: translateY(-16px) rotate(-3deg) } 70% { transform: translateY(-6px) } }
+      .mine.dizzy img { animation: dizzy .5s steps(4) 3; filter: saturate(.6); }
+      @keyframes dizzy { 25% { transform: rotate(-4deg) translateY(2px) } 75% { transform: rotate(4deg) translateY(2px) } }
+      .mine.glow img { animation: glow .6s steps(3) 3; }
+      @keyframes glow { 50% { filter: brightness(1.35) saturate(1.3) } }
+      .tools { display: flex; gap: 6px; align-items: center; }
+      select { font: inherit; font-size: 12px; color: var(--orca-foreground); background: var(--orca-background); border: 1px solid var(--orca-border); border-radius: 999px; padding: 3px 8px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>⛏ Claude 계정</h1>
+      <span class="tools">
+        <select id="skin" title="광부 캐릭터 고르기">
+          <option value="pigeon">비둘기 후드</option>
+          <option value="bandana">빨간 두건</option>
+          <option value="helmet">광부 헬멧</option>
+          <option value="cathood">고양이 후드</option>
+        </select>
+        <button class="icon" id="refresh" title="지금 다시 읽기">↻</button>
+      </span>
+    </header>
+    <div id="list"><p class="muted">읽는 중…</p></div>
+    <div class="note" id="note" hidden></div>
+    <footer class="muted">
+      열린 세션은 그대로, 새로 여는 채팅·터미널부터 바뀐 계정을 씁니다.<br />
+      Ctrl+Alt+A 다음 계정 · 1분마다 갱신 · <span id="updated"></span>
+    </footer>
+    <script>
+      const MINER = {
+        idle: { src: '../assets/miner-idle.svg', label: '쉬는 중', cls: '' },
+        slow: { src: '../assets/miner-slow.svg', label: '천천히 캐는 중', cls: 'ok' },
+        normal: { src: '../assets/miner-normal.svg', label: '부지런히 캐는 중', cls: 'accent' },
+        fast: { src: '../assets/miner-fast.svg', label: '전력으로 캐는 중!', cls: 'warn' },
+        tired: { src: '../assets/miner-tired.svg', label: '지쳐도 캐는 중… (한도 90%↑)', cls: 'bad' }
+      }
+      const speedTier = (r, basis) => {
+        if (r == null) return 'idle'
+        const [a, b, c] = basis === 'week' ? [0.2, 1, 2.5] : [1, 8, 20]
+        return r < a ? 'idle' : r < b ? 'slow' : r < c ? 'normal' : 'fast'
+      }
+      const wearPct = (a) => (a.five?.pct != null ? a.five.pct : a.week?.pct ?? 0)
+      const wearOf = (a) => Math.max(0, Math.min(4, Math.floor(wearPct(a) / 20)))
+      let skin = 'pigeon'
+      let critChance = 0.1
+      const srcOf = (t, w) => `../assets/miner-${skin}-${t}-w${w}.svg`
+      const tierOf = (a) => {
+        const t = speedTier(a.ratePerHour, a.basis)
+        const pct = a.basis === 'week' ? a.week?.pct : a.five?.pct
+        return t !== 'idle' && pct != null && pct >= 90 ? 'tired' : t
+      }
+      const tone = (p) => (p == null ? '' : p >= 95 ? 'bad' : p >= 80 ? 'warn' : 'ok')
+      const two = (n) => String(n).padStart(2, '0')
+      const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+      const ago = (t) => {
+        const s = Math.max(0, Math.round((Date.now() - t) / 1000))
+        return s < 60 ? `${s}초 전` : `${Math.floor(s / 60)}분 전`
+      }
+      const reset = (w) => {
+        if (!w.resetAt) return w.pct == null ? '지금 API 가 5시간 값을 주지 않음 · 주간 기준으로 표시' : '초기화 시각 모름'
+        const t = new Date(w.resetAt)
+        const m = Math.max(0, Math.round((w.resetAt - Date.now()) / 60000))
+        const left = m >= 1440 ? `${Math.floor(m / 1440)}일 ${Math.floor((m % 1440) / 60)}시간` : m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`
+        const day = new Date().toDateString() === t.toDateString() ? '오늘' : `${t.getMonth() + 1}/${t.getDate()}`
+        return `${day} ${two(t.getHours())}:${two(t.getMinutes())} 초기화 · ${left} 남음`
+      }
+      const meter = (name, w) => `
+        <div class="meter">
+          <div class="row"><b>${name}</b><b class="num ${tone(w.pct)}">${w.pct == null ? '-' : w.pct + '%'}</b></div>
+          <div class="bar"><i class="${tone(w.pct)}" style="width:${w.pct ?? 0}%"></i></div>
+          <div class="muted">${reset(w)}</div>
+        </div>`
+
+      let snap = null
+      let busy = null
+
+      function card(a) {
+        const m = MINER[tierOf(a)]
+        const t = a.fullAt ? new Date(a.fullAt) : null
+        const action = a.active
+          ? '<span class="pill ok">● 사용 중</span>'
+          : `<button data-pick="${esc(a.id)}" ${busy ? 'disabled' : ''}>${busy === a.id ? '바꾸는 중…' : '› 이 계정으로'}</button>`
+        const body = a.error
+          ? `<div class="err">⚠ ${esc(a.error)}</div>`
+          : `
+            <div data-slot="${esc(a.id)}"></div>
+            <div class="row">
+              <span><span class="pill ${m.cls}">${m.label}</span>${a.surgeAt && Date.now() - a.surgeAt < 120000 ? ' <span class="pill surge">사용량 급증!</span>' : ''}</span>
+              <span class="muted">🍄 ${100 - Math.min(100, wearPct(a))}% 남음 (${a.five?.pct != null ? '5시간' : '주간'} 기준) · ${a.ratePerHour != null ? `${a.basis === 'week' ? '주간' : '5시간'} 기준 시간당 ${a.ratePerHour}%p` : a.measuringLeftMin != null ? `속도 재는 중 · 약 ${a.measuringLeftMin}분 뒤` : '사용 정보 없음'}</span>
+            </div>
+            ${a.stale ? `<div class="muted" style="color:var(--warn)">⏸ ${esc(a.stale)} — 아래는 앞서 읽은 값</div>` : ''}
+            ${t ? `<div class="eta">이 속도면 ${a.basis === 'week' ? `${t.getMonth() + 1}/${t.getDate()} ` : ''}${two(t.getHours())}:${two(t.getMinutes())} 쯤 ${a.basis === 'week' ? '주간' : '5시간'} 한도에 닿아요</div>` : ''}
+            ${meter('5시간', a.five)}
+            ${meter('주간', a.week)}`
+        return `
+          <section class="card ${a.active ? 'on' : ''}" data-id="${esc(a.id)}">
+            <div class="head">
+              <span><span class="name">${esc(a.label)}</span> ${a.plan ? `<span class="pill">${esc(a.plan)}</span>` : ''}</span>
+              ${action}
+            </div>
+            ${body}
+          </section>`
+      }
+
+      // 계정마다 그림 요소를 하나씩 살려 둔다 — 다시 그려도 애니메이션이 끊기지 않게
+      const DUR = { slow: 1.8, normal: 0.95, fast: 0.45, tired: 2.6 }
+      const HIT = 0.47 // 한 주기에서 곡괭이가 버섯에 닿는 지점
+      const mines = {}
+      function mineFor(a) {
+        const t = tierOf(a)
+        let m = mines[a.id]
+        if (!m) {
+          const el = document.createElement('div')
+          el.className = 'mine'
+          const img = document.createElement('img')
+          el.appendChild(img)
+          m = mines[a.id] = { el, img, tier: null, t0: 0, last: null, forced: 0, seenSurge: a.surgeAt }
+          img.addEventListener('load', () => { m.t0 = Date.now(); m.last = null })
+        }
+        const w = wearOf(a)
+        if (m.tier !== t || m.wear !== w || m.skin !== skin) {
+          m.tier = t
+          m.wear = w
+          m.skin = skin
+          m.img.alt = MINER[t].label
+          m.img.src = srcOf(t, w)
+        }
+        if (a.surgeAt && a.surgeAt !== m.seenSurge) {
+          m.seenSurge = a.surgeAt
+          m.forced = 3
+        }
+        return m
+      }
+
+      function crit(m, surge) {
+        const c = document.createElement('div')
+        c.className = 'crit' + (surge ? ' surge' : '')
+        c.innerHTML = (surge ? 'SURGE!' : 'CRITICAL!') + `<b>+${surge ? 9 : 5}</b>`
+        const f = document.createElement('div')
+        f.className = 'flash'
+        m.el.append(c, f)
+        m.el.classList.remove('shake')
+        void m.el.offsetWidth
+        m.el.classList.add('shake')
+        setTimeout(() => { c.remove(); f.remove() }, 900)
+      }
+
+      const FX = {
+        clear: { text: 'CLEAR!', cls: 'clear', anim: 'jump' },
+        miss: { text: 'MISS', cls: 'miss', anim: 'dizzy' },
+        reset: { text: '충전 완료!', cls: 'reset', anim: 'glow' }
+      }
+      function banner(m, ev) {
+        const f = FX[ev.kind]
+        if (!f) return
+        const b = document.createElement('div')
+        b.className = `banner ${f.cls}`
+        b.innerHTML = `${f.text}<small>${esc(ev.label)}</small>`
+        m.el.append(b)
+        m.el.classList.remove('jump', 'dizzy', 'glow')
+        void m.el.offsetWidth
+        m.el.classList.add(f.anim)
+        m.paused = Date.now() + 3000
+        setTimeout(() => { b.remove(); m.el.classList.remove(f.anim) }, 3100)
+      }
+      orca.plugin.on('fx.event', (ev) => {
+        const id = ev.account ?? snap?.accounts.find((a) => a.active)?.id
+        const m = id && mines[id]
+        if (m) banner(m, ev)
+      })
+
+      setInterval(() => {
+        const now = Date.now()
+        for (const m of Object.values(mines)) {
+          if (m.paused && now < m.paused) continue
+          const d = DUR[m.tier]
+          if (!d || !m.t0 || !m.el.isConnected) continue
+          const idx = Math.floor((now - m.t0) / (d * 1000) - HIT)
+          if (m.last === null) { m.last = idx; continue }
+          if (idx <= m.last) continue
+          m.last = idx
+          if (m.forced > 0) { m.forced--; crit(m, true) }
+          else if (Math.random() < critChance) crit(m, false)
+        }
+      }, 40)
+
+      function render() {
+        const list = document.getElementById('list')
+        if (!snap) return
+        list.innerHTML = snap.accounts.map(card).join('')
+        for (const a of snap.accounts) {
+          const slot = list.querySelector(`[data-slot="${CSS.escape(a.id)}"]`)
+          if (slot) slot.replaceWith(mineFor(a).el)
+        }
+        document.getElementById('updated').textContent = snap.updatedAt ? `마지막 ${ago(snap.updatedAt)}` : ''
+      }
+
+      document.addEventListener('click', async (e) => {
+        const id = e.target.closest('[data-pick]')?.dataset.pick
+        if (!id || busy) return
+        busy = id
+        render()
+        try {
+          const r = await orca.plugin.request('account.select', { id })
+          const note = document.getElementById('note')
+          note.textContent = r.message
+          note.hidden = false
+          snap = await orca.plugin.request('usage.get')
+        } finally {
+          busy = null
+          render()
+        }
+      })
+
+      const refreshBtn = document.getElementById('refresh')
+      refreshBtn.addEventListener('click', async () => {
+        refreshBtn.disabled = true
+        try {
+          snap = await orca.plugin.request('usage.refresh', undefined, { timeoutMs: 30000 })
+          render()
+        } finally {
+          refreshBtn.disabled = false
+        }
+      })
+
+
+      // 설정: 캐릭터·크리티컬 확률 (Orca 설정 화면과 같은 값)
+      const skinSel = document.getElementById('skin')
+      async function loadSettings() {
+        try {
+          const all = (await orca.settings.get()) || {}
+          if (typeof all.character === 'string') skin = all.character
+          if (typeof all.critChance === 'number') critChance = Math.max(0, Math.min(50, all.critChance)) / 100
+        } catch {}
+        skinSel.value = skin
+        render()
+      }
+      skinSel.addEventListener('change', async () => {
+        skin = skinSel.value
+        render()
+        try { await orca.settings.set('character', skin) } catch {}
+      })
+      try { orca.settings.onDidChange(() => loadSettings()) } catch {}
+      loadSettings()
+      orca.plugin.on('usage.changed', (s) => {
+        snap = s
+        render()
+      })
+      orca.plugin.request('usage.get').then((s) => {
+        snap = s
+        render()
+      })
+      setInterval(() => {
+        if (snap?.updatedAt) document.getElementById('updated').textContent = `마지막 ${ago(snap.updatedAt)}`
+      }, 15000)
+    </script>
+  </body>
+</html>

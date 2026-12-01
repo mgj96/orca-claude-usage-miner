@@ -1,0 +1,126 @@
+{
+  "manifestVersion": 2,
+  "id": "claude-usage-miner",
+  "name": "Claude Usage Miner",
+  "version": "1.0.0",
+  "description": "Claude 계정별 5시간·주간 사용량을 보고 바로 전환합니다. 쓴 만큼 도트 광부가 버섯을 캐요. / See per-account Claude usage, switch accounts, and watch a pixel miner dig as you spend.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "commands": [
+      {
+        "id": "claude-account.toggle",
+        "title": "Claude 계정 전환 (다음 계정으로)"
+      },
+      {
+        "id": "claude-account.main",
+        "title": "Claude 계정: 시스템 기본값으로"
+      },
+      {
+        "id": "claude-account.sub",
+        "title": "Claude 계정: 본인 계정으로"
+      },
+      {
+        "id": "claude-account.pick0",
+        "title": "Claude 계정: 1번째 계정으로"
+      },
+      {
+        "id": "claude-account.pick1",
+        "title": "Claude 계정: 2번째 계정으로"
+      },
+      {
+        "id": "claude-account.pick2",
+        "title": "Claude 계정: 3번째 계정으로"
+      },
+      {
+        "id": "claude-account.pick3",
+        "title": "Claude 계정: 4번째 계정으로"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "claude-account.toggle",
+        "key": "Mod+Alt+A"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "claude-account-0",
+        "text": "Claude …",
+        "icon": "agent",
+        "tooltip": "Claude 계정",
+        "command": "claude-account.pick0"
+      },
+      {
+        "id": "claude-account-1",
+        "text": " ",
+        "icon": "agent",
+        "tooltip": "Claude 계정",
+        "command": "claude-account.pick1"
+      },
+      {
+        "id": "claude-account-2",
+        "text": " ",
+        "icon": "agent",
+        "tooltip": "Claude 계정",
+        "command": "claude-account.pick2"
+      },
+      {
+        "id": "claude-account-3",
+        "text": " ",
+        "icon": "agent",
+        "tooltip": "Claude 계정",
+        "command": "claude-account.pick3"
+      }
+    ],
+    "panels": [
+      {
+        "id": "claude-usage",
+        "title": "Claude 계정",
+        "icon": "gauge",
+        "entry": "panel/accounts.html"
+      }
+    ],
+    "settings": [
+      {
+        "key": "character",
+        "title": "광부 캐릭터",
+        "description": "계정 패널에서 버섯을 캐는 캐릭터. 패널 위 선택 창에서도 바꿀 수 있습니다.",
+        "type": "string",
+        "default": "pigeon",
+        "enum": [
+          "pigeon",
+          "bandana",
+          "helmet",
+          "cathood"
+        ],
+        "enumLabels": [
+          "비둘기 후드",
+          "빨간 두건",
+          "광부 헬멧",
+          "고양이 후드"
+        ]
+      },
+      {
+        "key": "critChance",
+        "title": "크리티컬 확률(%)",
+        "description": "곡괭이가 버섯에 닿을 때 CRITICAL! 이 나올 확률. 0 이면 끔.",
+        "type": "integer",
+        "default": 10,
+        "minimum": 0,
+        "maximum": 50
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ],
+  "license": "MIT",
+  "repository": "https://github.com/mgj96/orca-claude-usage-miner"
+}
