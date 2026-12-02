@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "claude-usage-miner",
   "name": "Claude Usage Miner",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Claude 계정별 사용량·전환, 쓴 만큼 캐는 도트 광부, 그리고 작업 중·확인 필요 에이전트 모아보기. / Per-account Claude usage and switching, a pixel miner, and a board of running and finished agents.",
   "engines": {
     "orca": ">=1.4.259"
@@ -169,6 +169,10 @@
     {
       "path": "store/screenshot-2.png",
       "alt": "캐릭터 스킨 4종과 사용률에 따라 버섯이 닳는 5단계"
+    },
+    {
+      "path": "store/screenshot-3.png",
+      "alt": "에이전트 작업·확인 패널: 작업 중 에이전트 3개와 확인 필요 3개, 카드마다 요청(Q)·답(A) 한 줄 요약과 토큰 수(예시 데이터)"
     }
   ]
 }

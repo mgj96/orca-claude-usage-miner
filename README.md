@@ -25,6 +25,8 @@ An Orca plugin that shows per-account Claude usage (5-hour and weekly), switches
 |---|---|
 | ![패널](store/screenshot-1.png) | ![스킨](store/screenshot-2.png) |
 
+![에이전트 작업·확인](store/screenshot-3.png)
+
 
 ### 에이전트 작업·확인 패널
 
