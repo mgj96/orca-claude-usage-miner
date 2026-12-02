@@ -24,16 +24,42 @@ export type AccountView = {
 }
 export type Snapshot = { accounts: AccountView[]; updatedAt: number | null }
 
+export type LiveAgent = {
+  key: string
+  /** working 작업 중 · done 끝나서 확인 필요 · needs 내 답을 기다림 */
+  state: 'working' | 'done' | 'needs'
+  interrupted: boolean
+  workspaceId: string
+  workspace: string
+  project: string | null
+  branch: string | null
+  terminalId: string | null
+  agent: string | null
+  title: string | null
+  task: string | null
+  question: string | null
+  answer: string | null
+  tool: string | null
+  tokens: number | null
+  messages: number | null
+  startedAt: number
+}
+export type LiveSnapshot = { agents: LiveAgent[]; workingWorkspaces: number; fetchedAt: number | null; error: string | null }
 export type FxEvent = { kind: 'clear' | 'miss' | 'reset'; label: string; account: string | null }
 
 declare module 'orca' {
   interface PluginRequests {
     'usage.get': { output: Snapshot }
     'usage.refresh': { output: Snapshot }
+    'agents.get': { output: LiveSnapshot }
+    'agents.refresh': { output: LiveSnapshot }
+    'agents.open': { input: { workspaceId: string; terminalId: string | null; seen?: string }; output: { ok: boolean } }
+    'agents.dismiss': { input: { seen: string }; output: { ok: boolean } }
     'account.select': { input: { id: string }; output: { message: string } }
   }
   interface PluginPanelEvents {
     'usage.changed': Snapshot
+    'agents.changed': LiveSnapshot
     /** 광부가 반응할 사건: 5시간 초기화 */
     'fx.event': FxEvent
   }

@@ -2,10 +2,10 @@
   "manifestVersion": 2,
   "id": "claude-usage-miner",
   "name": "Claude Usage Miner",
-  "version": "1.0.1",
-  "description": "Claude 계정별 5시간·주간 사용량을 보고 바로 전환합니다. 쓴 만큼 도트 광부가 버섯을 캐요. / See per-account Claude usage, switch accounts, and watch a pixel miner dig as you spend.",
+  "version": "1.1.0",
+  "description": "Claude 계정별 사용량·전환, 쓴 만큼 캐는 도트 광부, 그리고 작업 중·확인 필요 에이전트 모아보기. / Per-account Claude usage and switching, a pixel miner, and a board of running and finished agents.",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.259"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -83,6 +83,13 @@
         "title": "Claude 계정",
         "icon": "gauge",
         "entry": "panel/accounts.html"
+      },
+      {
+        "id": "agents-live",
+        "title": "에이전트 작업·확인",
+        "icon": "bot",
+        "entry": "src/agentsPanel.tsx",
+        "ui": "components"
       }
     ],
     "settings": [
@@ -114,11 +121,37 @@
         "minimum": 0,
         "maximum": 50
       }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      },
+      {
+        "on": "workspace.changed"
+      }
     ]
   },
   "capabilities": [
     {
       "kind": "settings:own"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "history:read"
     }
   ],
   "license": "MIT",

@@ -3,7 +3,8 @@ import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { Snapshot, UsageWindow } from './protocol'
+import type { LiveSnapshot, Snapshot, UsageWindow } from './protocol'
+import { fetchLive, seenKey } from './agents'
 
 type Acc = { id: string; email: string; displayName?: string }
 type Win = { utilization: number; resets_at: string } | null
@@ -272,6 +273,82 @@ export default function activate(orca: OrcaWorkerApi): void {
       try { unlinkSync(FX_TEST) } catch {}
     }
   }, 1000)
+  // 작업 중 에이전트: 상태 바뀌는 순간 갱신 + 20초마다 보완
+  let live: LiveSnapshot = { agents: [], workingWorkspaces: 0, fetchedAt: null, error: null }
+  let liveTimer: ReturnType<typeof setTimeout> | null = null
+  // 확인한 «끝난 에이전트» 기록 — 재시작해도 다시 뜨지 않게 파일에 둔다(12시간 지나면 정리)
+  const SEEN_FILE = join(homedir(), '.claude-usage-miner', 'seen.json')
+  const seen = new Map<string, number>()
+  try {
+    for (const [k, t] of Object.entries(JSON.parse(readFileSync(SEEN_FILE, 'utf8')))) seen.set(k, t as number)
+  } catch {}
+  const markSeen = (k: string) => {
+    seen.set(k, Date.now())
+    for (const [x, t] of seen) if (Date.now() - t > 13 * 3600 * 1000) seen.delete(x)
+    try {
+      mkdirSync(dirname(SEEN_FILE), { recursive: true })
+      writeFileSync(SEEN_FILE, JSON.stringify(Object.fromEntries(seen)))
+    } catch (e) {
+      orca.log(`확인 기록 저장 실패: ${e}`)
+    }
+  }
+  const pullLive = async () => {
+    try {
+      live = await fetchLive(orca, run, new Set(seen.keys()))
+    } catch (e) {
+      live = { ...live, error: String((e as Error).message ?? e).slice(0, 120) }
+    }
+    orca.panels.post('agents.changed', live)
+  }
+  const soon = () => {
+    if (liveTimer) clearTimeout(liveTimer)
+    liveTimer = setTimeout(() => void pullLive(), 400)
+  }
+  orca.events.on('agent.status.changed', soon)
+  orca.events.on('workspace.created', soon)
+  orca.events.on('workspace.removed', soon)
+  orca.panels.handle('agents.get', async () => live)
+  orca.panels.handle('agents.refresh', async () => {
+    await pullLive()
+    return live
+  })
+  orca.panels.handle('agents.dismiss', async ({ seen: k }) => {
+    markSeen(k)
+    void pullLive()
+    return { ok: true }
+  })
+  // 직접 그 워크스페이스를 열면 거기서 끝난 에이전트는 확인한 것으로
+  orca.events.on('workspace.changed', (e: any) => {
+    const id = e?.context?.workspaceId
+    if (!id) return
+    let changed = false
+    for (const a of live.agents) {
+      if (a.state === 'done' && (a.workspaceId === id || a.workspaceId.startsWith(id) || id.startsWith(a.workspaceId))) {
+        markSeen(seenKey(a))
+        changed = true
+      }
+    }
+    if (changed) soon()
+  })
+  orca.panels.handle('agents.open', async ({ workspaceId, terminalId, seen: k }) => {
+    if (k) markSeen(k)
+    soon()
+    const call = orca.host.call as (m: string, p?: unknown) => Promise<any>
+    try {
+      if (terminalId) {
+        const r = await call('terminal.focus', { terminalId })
+        if (r?.focused !== false) return { ok: true }
+      }
+      await call('workspace.open', { workspaceId })
+      return { ok: true }
+    } catch (e) {
+      orca.log(`에이전트로 이동 실패: ${e}`)
+      return { ok: false }
+    }
+  })
+  void pullLive()
+  setInterval(() => void pullLive(), 20000)
+
   const tickState = () => readState().then(render).catch((e) => orca.log(`상태 읽기 실패: ${e}`))
   const tickUsage = () => refreshUsage().then(render).catch((e) => orca.log(`사용량 읽기 실패: ${e}`))
   void tickState().then(tickUsage)

@@ -17,6 +17,7 @@ An Orca plugin that shows per-account Claude usage (5-hour and weekly), switches
 | 반응 | 랜덤 CRITICAL, 사용량 급증 SURGE, 5시간 초기화 «충전 완료» |
 | 상태바 | 계정마다 한 칸, 누르면 전환. 80% 노랑 · 95% 빨강 |
 | 단축키 | `Ctrl+Alt+A` (macOS `Cmd+Alt+A`) 다음 계정 |
+| 사이드바 «에이전트 작업·확인» 패널 | 모든 워크스페이스에서 **작업 중**인 에이전트와, 끝났는데 아직 안 본 **확인 필요** 에이전트만 모아 보기 |
 
 캐릭터 스킨 4종(비둘기 후드 · 빨간 두건 · 광부 헬멧 · 고양이 후드)은 모두 이 플러그인용으로 새로 그린 도트입니다.
 
@@ -24,9 +25,19 @@ An Orca plugin that shows per-account Claude usage (5-hour and weekly), switches
 |---|---|
 | ![패널](store/screenshot-1.png) | ![스킨](store/screenshot-2.png) |
 
+
+### 에이전트 작업·확인 패널
+
+- **작업 중:** 지금 돌고 있는 에이전트만. 카드마다 대화 제목, `Q` 마지막으로 받은 요청, `A` 마지막 답(각각 한 줄 요약), 지금 쓰는 도구, 세션 토큰·메시지 수, 워크스페이스·브랜치.
+- **확인 필요:** 끝났는데 아직 안 본 에이전트, 그리고 내 답을 기다리는 에이전트(맨 위).
+  - «확인»을 누르면 그 워크스페이스로 가면서 목록에서 빠지고, ✓ 는 가지 않고 확인만 표시합니다.
+  - 직접 그 워크스페이스를 열어도 빠집니다. 끝난 지 12시간이 넘으면 저절로 정리됩니다.
+  - 같은 대화가 다시 끝나면 새로 올라옵니다. 확인 기록은 `~/.claude-usage-miner/seen.json`.
+- 상태가 바뀌는 순간 갱신하고 20초마다 보완합니다. 요청·답 요약은 `orca worktree ps`, 토큰 수는 Orca 세션 기록에서 가져옵니다(대화 내용 전체는 읽지 않음).
+
 ## 설치
 
-필요: Orca 1.4.248 이상, 설정 › Plugins 켜기, 설정 › AI 공급자 계정에 Claude 계정 등록(시스템 기본값 + 최대 3개).
+필요: Orca 1.4.259 이상, 설정 › Plugins 켜기, 설정 › AI 공급자 계정에 Claude 계정 등록(시스템 기본값 + 최대 3개).
 
 ```sh
 orca plugin install https://github.com/mgj96/orca-claude-usage-miner --json
@@ -36,7 +47,12 @@ orca plugin install https://github.com/mgj96/orca-claude-usage-miner --json --ap
 
 업데이트: `orca plugin update <플러그인 키> --json`
 
-권한: `trusted-worker`(이 PC 에서 Node 워커 실행), `settings:own`(이 플러그인 설정 읽기·쓰기).
+권한:
+- `trusted-worker`: 이 PC 에서 Node 워커 실행
+- `settings:own`: 이 플러그인 설정 읽기·쓰기
+- `agent:read`, `workspace:read`: 에이전트 상태·워크스페이스 목록 읽기
+- `workspace:write`: «이동/확인» 버튼으로 워크스페이스 열기(이름 바꾸기·명령 실행에는 쓰지 않음)
+- `history:read`: 세션 제목·토큰·메시지 수 읽기(대화 내용은 못 읽음)
 
 ## 동작과 데이터
 
