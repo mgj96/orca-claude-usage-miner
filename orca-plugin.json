@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "claude-usage-miner",
   "name": "Claude Usage Miner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Claude 계정별 5시간·주간 사용량을 보고 바로 전환합니다. 쓴 만큼 도트 광부가 버섯을 캐요. / See per-account Claude usage, switch accounts, and watch a pixel miner dig as you spend.",
   "engines": {
     "orca": ">=1.4.248"
@@ -122,5 +122,20 @@
     }
   ],
   "license": "MIT",
-  "repository": "https://github.com/mgj96/orca-claude-usage-miner"
+  "repository": "https://github.com/mgj96/orca-claude-usage-miner",
+  "icon": "store/icon.png",
+  "cover": {
+    "path": "store/cover.png",
+    "alt": "비둘기 후드를 쓴 도트 광부가 곡괭이로 주황 버섯을 캐는 장면과 Claude Usage Miner 제목"
+  },
+  "screenshots": [
+    {
+      "path": "store/screenshot-1.png",
+      "alt": "Orca 사이드바의 Claude 계정 패널: 계정 두 개의 5시간·주간 사용률, 소모 속도, 한도 도달 예상, 광부 그림"
+    },
+    {
+      "path": "store/screenshot-2.png",
+      "alt": "캐릭터 스킨 4종과 사용률에 따라 버섯이 닳는 5단계"
+    }
+  ]
 }

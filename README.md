@@ -1,5 +1,7 @@
 # Claude Usage Miner — Orca 플러그인
 
+![Claude Usage Miner](store/cover.png)
+
 Claude 계정별 **5시간·주간 사용량**을 보고, 클릭 한 번으로 **계정을 전환**하는 [Orca](https://github.com/stablyai/orca) 플러그인.
 쓴 만큼 도트 광부가 버섯을 캐고, 버섯은 점점 닳습니다.
 
@@ -17,6 +19,10 @@ An Orca plugin that shows per-account Claude usage (5-hour and weekly), switches
 | 단축키 | `Ctrl+Alt+A` (macOS `Cmd+Alt+A`) 다음 계정 |
 
 캐릭터 스킨 4종(비둘기 후드 · 빨간 두건 · 광부 헬멧 · 고양이 후드)은 모두 이 플러그인용으로 새로 그린 도트입니다.
+
+| 패널 | 캐릭터 · 버섯 닳기 |
+|---|---|
+| ![패널](store/screenshot-1.png) | ![스킨](store/screenshot-2.png) |
 
 ## 설치
 
